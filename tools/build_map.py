@@ -35,8 +35,8 @@ STOPS = [
          title="Back for Comotour",
          text="Machine Learning Engineer, building an agentic travel assistant that plans whole trips."),
     dict(id="birmingham", year="2026", city="Birmingham", country="United Kingdom", lat=52.4862, lon=-1.8904, zoom=150,
-         title="KTP, today",
-         text="Generative AI & Intelligent Systems Engineer with Birmingham City University and Hockley Mint. Home, for now."),
+         title="KTP Associate, now",
+         text="Generative AI & Intelligent Systems Engineer on a Knowledge Transfer Partnership with Birmingham City University and Hockley Mint."),
 ]
 
 

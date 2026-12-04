@@ -118,7 +118,7 @@
   const pins = document.getElementById("pins");
   places.forEach((pl) => {
     const b = document.createElement("button");
-    b.className = "pin" + (pl.city === "Birmingham" ? " home" : "") + (pl.city === "London" ? " left" : "");
+    b.className = "pin";
     b.type = "button";
     b.tabIndex = -1;
     b.innerHTML = `<i></i><b>${pl.city}</b>`;
@@ -160,13 +160,14 @@
     // London and Birmingham overlap when zoomed out: label them together
     const L = places.find((p) => p.city === "London"), B = places.find((p) => p.city === "Birmingham");
     const d = Math.hypot(...[0, 1].map((k) => pos[places.indexOf(L)][k] - pos[places.indexOf(B)][k]));
-    L.el.classList.toggle("hide", d < 90);
-    B.el.querySelector("b").textContent = d < 90 ? "London · Birmingham" : "Birmingham";
+    // zoomed out, the two UK stops read as one place
+    B.el.classList.toggle("hide", d < 90);
+    L.el.querySelector("b").textContent = d < 90 ? "United Kingdom" : "London";
     const W = stage.clientWidth;
     places.forEach((pl, i) => {
       const lw = pl.el.querySelector("b").offsetWidth;
       const x = pos[i][0];
-      const prefer = pl.city === "London" || (pl.city === "Birmingham" && d >= 90);
+      const prefer = d >= 90 && (pl.city === "London" || pl.city === "Birmingham");
       const left = x + 16 + lw > W - 8 ? true : prefer && x - 16 - lw > 8;
       pl.el.classList.toggle("left", left);
     });
