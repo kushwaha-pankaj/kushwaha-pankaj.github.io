@@ -25,19 +25,19 @@ COUNTRY_LABELS = [("Nepal", 84.1, 28.35), ("United Kingdom", -2.6, 54.6)]
 
 STOPS = [
     dict(id="banepa", year="2019", city="Banepa", country="Nepal", lat=27.6332, lon=85.5219, zoom=215, flon=82.9, flat=27.6,
-         title="Where it started",
+         title="Where it started", short="Home",
          text="A diploma in IT at Banepa Polytechnic, then my first backend jobs in Kathmandu."),
     dict(id="london", year="2022", city="London", country="United Kingdom", lat=51.5074, lon=-0.1278, zoom=150,
-         title="University of East London",
+         title="University of East London", short="BSc at UEL",
          text="Moved for a BSc in Data Science and AI. Graduated with a First in 2025, plus the BCS London Central Branch Prize."),
     dict(id="hyderabad", year="2025", city="Hyderabad", country="India", lat=17.3850, lon=78.4867, zoom=520,
-         title="T-Hub internship",
+         title="T-Hub internship", short="T-Hub internship",
          text="AI Specialist Intern at Fishery.News, fine-tuning an LLM to help fish farmers."),
     dict(id="london2", year="2025", city="London", country="United Kingdom", lat=51.5074, lon=-0.1278, zoom=150,
-         title="Back for Comotour",
+         title="Back for Comotour", short="Comotour",
          text="Machine Learning Engineer, building an agentic travel assistant that plans whole trips."),
     dict(id="birmingham", year="2026", city="Birmingham", country="United Kingdom", lat=52.4862, lon=-1.8904, zoom=150,
-         title="KTP Associate, now",
+         title="KTP Associate, now", short="KTP Associate",
          text="Generative AI & Intelligent Systems Engineer on a Knowledge Transfer Partnership with Birmingham City University and Hockley Mint."),
 ]
 

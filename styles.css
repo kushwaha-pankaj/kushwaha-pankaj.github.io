@@ -204,13 +204,28 @@ a.card-link:hover { transform: translateY(-6px); filter: drop-shadow(0 24px 40px
 .map-ctrl button { font: 500 13px var(--mono); color: var(--text); background: rgba(13,15,24,.8); border: 1px solid var(--line2); border-radius: 999px; padding: 10px 14px; cursor: pointer; transition: border-color .3s; }
 .map-ctrl button:hover { border-color: var(--cyan); }
 .map-credit { position: absolute; right: 18px; bottom: 12px; margin: 0; font: 500 11px var(--mono); color: var(--dim); letter-spacing: .08em; }
-.stop-list { list-style: none; margin: 0; padding: 14px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; border-top: 1px solid var(--line2); }
-.stop-list button { width: 100%; text-align: left; cursor: pointer; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); transition: border-color .3s, background .3s, transform .3s var(--ease); }
-.stop-list button:hover { transform: translateY(-2px); border-color: var(--line2); background: #171a2a; }
-.stop-list button.active { border-color: var(--violet); background: rgba(139,124,255,.12); }
-.stop-list .y { display: block; font: 500 12px var(--mono); letter-spacing: .12em; color: var(--amber); margin-bottom: 6px; }
-.stop-list .c { display: block; font: 700 18px/1.15 var(--display); }
-.stop-list .t { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.stop-list { --p: 1; position: relative; list-style: none; margin: 0; padding: 22px 14px 20px; display: grid; grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid var(--line2); background: linear-gradient(180deg, rgba(18,21,34,.6), rgba(13,15,24,0)); }
+.stop-list::before, .stop-list::after { content: ""; position: absolute; top: 36px; left: calc(14px + 10%); height: 2px; border-radius: 2px; }
+.stop-list::before { right: calc(14px + 10%); background: var(--line2); }
+.stop-list::after { width: calc((100% - 28px - 20%) * var(--p)); background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan)); transition: width 1s var(--ease); }
+.stop-list li { position: relative; z-index: 1; min-width: 0; }
+.stop-list button { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0 6px 4px;
+  background: none; border: 0; color: var(--text); cursor: pointer; font: inherit; }
+.stop-list .node { width: 14px; height: 14px; border-radius: 50%; background: var(--panel); border: 2px solid var(--line2); margin-bottom: 12px;
+  transition: transform .4s var(--ease), background .3s, border-color .3s, box-shadow .3s; }
+.stop-list .y { font: 500 12px var(--mono); letter-spacing: .14em; color: var(--dim); transition: color .3s; }
+.stop-list .c { font: 700 19px/1.15 var(--display); letter-spacing: -.01em; color: var(--muted); transition: color .3s; }
+.stop-list .t { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; transition: color .3s; }
+.stop-list button:hover .c, .stop-list button:focus-visible .c { color: var(--text); }
+.stop-list button:hover .node { border-color: var(--violet); }
+.stop-list .done .node { background: var(--violet); border-color: var(--violet); }
+.stop-list .done .y { color: var(--amber); }
+.stop-list .done .c { color: var(--text); }
+.stop-list .active .node { background: var(--text); border-color: var(--text); transform: scale(1.3); box-shadow: 0 0 0 6px rgba(139,124,255,.25), 0 0 18px rgba(139,124,255,.6); }
+.stop-list .active .y { color: var(--amber); }
+.stop-list .active .c { color: var(--text); }
+.stop-list .active .t { color: var(--muted); }
 
 /* ------------------------------------------------ education */
 .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -265,8 +280,14 @@ a.card-link:hover { transform: translateY(-6px); filter: drop-shadow(0 24px 40px
   .a-note { grid-column: 2; }
   .sec-head { grid-template-columns: auto 1fr; }
   .sec-label { display: none; }
-  .stop-list { grid-template-columns: repeat(2, 1fr); }
-  .stop-list li:last-child { grid-column: 1 / -1; }
+  .stop-list { grid-template-columns: 1fr; padding: 16px 18px; gap: 2px; }
+  .stop-list::before, .stop-list::after { top: 26px; left: 25px; width: 2px; right: auto; }
+  .stop-list::before { bottom: 26px; height: auto; }
+  .stop-list::after { height: calc((100% - 52px) * var(--p)); transition: height 1s var(--ease); }
+  .stop-list button { flex-direction: row; align-items: baseline; text-align: left; gap: 12px; padding: 8px 0; }
+  .stop-list .node { flex: none; margin: 0; transform: translateY(2px); }
+  .stop-list .active .node { transform: translateY(2px) scale(1.3); }
+  .stop-list .c { font-size: 17px; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }

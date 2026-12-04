@@ -140,7 +140,7 @@
   // stop list
   STOPS.forEach((s, i) => {
     const li = document.createElement("li");
-    li.innerHTML = `<button type="button"><span class="y">${s.year}</span><span class="c">${s.city}</span><span class="t">${s.title}</span></button>`;
+    li.innerHTML = `<button type="button" aria-label="${s.year}, ${s.city}: ${s.title}"><span class="node"></span><span class="y">${s.year}</span><span class="c">${s.city}</span><span class="t">${s.short}</span></button>`;
     li.firstChild.addEventListener("click", () => { user(); show(i, true); });
     list.appendChild(li);
   });
@@ -235,7 +235,11 @@
   function mark(i) {
     active = i;
     places.forEach((pl) => pl.el.classList.toggle("active", i >= 0 && pl.stops.includes(i)));
-    chips.forEach((c, k) => c.classList.toggle("active", k === i));
+    chips.forEach((c, k) => {
+      c.classList.toggle("active", k === i);
+      c.classList.toggle("done", i >= 0 ? k < i : routeShown);
+    });
+    list.style.setProperty("--p", i >= 0 ? i / (STOPS.length - 1) : routeShown ? 1 : 0);
     if (i < 0) { card.classList.remove("on"); return; }
     const s = STOPS[i];
     card.querySelector(".sc-year").textContent = s.year;
@@ -271,14 +275,17 @@
     mark(i);
     await tween(frameFor(s.fx, s.fy, s.zoom), 1100, t);
   }
+  let routeShown = true;
   async function overview() {
     const t = ++token;
+    routeShown = true;
     mark(-1);
     segsUpTo(segs.length + 1, false);
     await tween(overFrame(), 1300, t);
   }
   async function tour() {
     const t = ++token;
+    routeShown = false;
     segsUpTo(0, true);
     svg.getBoundingClientRect();
     segs.forEach((sg) => sg.getBoundingClientRect());
