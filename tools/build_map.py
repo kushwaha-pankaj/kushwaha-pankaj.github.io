@@ -19,10 +19,12 @@ COS = math.cos(math.radians(35))
 W = 1200
 K = W / ((LON1 - LON0) * COS)
 H = round((LAT1 - LAT0) * K)
-VISITED = {"United Kingdom", "India", "Nepal"}
+HOME = "Nepal"
+VISITED = {"United Kingdom"}
+COUNTRY_LABELS = [("Nepal", 84.1, 28.35), ("United Kingdom", -2.6, 54.6)]
 
 STOPS = [
-    dict(id="banepa", year="2019", city="Banepa", country="Nepal", lat=27.6332, lon=85.5219, zoom=430,
+    dict(id="banepa", year="2019", city="Banepa", country="Nepal", lat=27.6332, lon=85.5219, zoom=215, flon=82.9, flat=27.6,
          title="Where it started",
          text="A diploma in IT at Banepa Polytechnic, then my first backend jobs in Kathmandu."),
     dict(id="london", year="2022", city="London", country="United Kingdom", lat=51.5074, lon=-0.1278, zoom=150,
@@ -113,25 +115,29 @@ def grid(lon0, lon1, lat0, lat1, step):
 
 def main(src):
     countries = decode(json.loads(Path(src).read_text()))
-    uk_box = (-11.0, 8.5, 47.0, 61.0)
-    layers = {}  # (visited, fine) -> list of points
+    fine_boxes = [(-11.0, 8.5, 47.0, 61.0), (79.6, 88.7, 26.0, 30.8)]  # UK and Nepal, so both zoom in crisply
+    inbox = lambda lon, lat: any(b[0] <= lon <= b[1] and b[2] <= lat <= b[3] for b in fine_boxes)
+    layers = {}  # (kind, fine) -> list of points
 
     def add(lon, lat, fine):
         name = where(lon, lat, countries)
         if not name:
             return
+        special = name == HOME or name in VISITED
+        if fine != special and inbox(lon, lat):
+            return  # inside the fine boxes only Nepal and the UK get the dense dots
         x, y = proj(lon, lat)
-        layers.setdefault((name in VISITED, fine), []).append((x, y))
+        kind = "home" if name == HOME else "visited" if name in VISITED else "land"
+        layers.setdefault((kind, fine), []).append((x, y))
 
     for lon, lat in grid(LON0, LON1, LAT0, LAT1, 0.78):
-        if uk_box[0] <= lon <= uk_box[1] and uk_box[2] <= lat <= uk_box[3]:
-            continue
         add(lon, lat, False)
-    for lon, lat in grid(*uk_box, 0.15):
-        add(lon, lat, True)
+    for box in fine_boxes:
+        for lon, lat in grid(*box, 0.15 if box[0] < 0 else 0.16):
+            add(lon, lat, True)
 
-    style = {(False, False): ("land", 3.6), (True, False): ("land visited", 3.8),
-             (False, True): ("land fine", 2.8), (True, True): ("land visited fine", 3.0)}
+    style = {("land", False): ("land", 3.6), ("visited", False): ("land visited", 3.8), ("home", False): ("land home", 3.8),
+             ("land", True): ("land fine", 2.8), ("visited", True): ("land visited fine", 3.0), ("home", True): ("land home fine", 3.0)}
     paths = []
     for key, pts in layers.items():
         cls, sw = style[key]
@@ -141,11 +147,15 @@ def main(src):
     stops = []
     for s in STOPS:
         x, y = proj(s["lon"], s["lat"])
-        stops.append({k: v for k, v in s.items() if k not in ("lat", "lon")} | {"x": round(x, 1), "y": round(y, 1)})
+        fx, fy = proj(s.get("flon", s["lon"]), s.get("flat", s["lat"]))
+        stops.append({k: v for k, v in s.items() if k not in ("lat", "lon", "flat", "flon")}
+                     | {"x": round(x, 1), "y": round(y, 1), "fx": round(fx, 1), "fy": round(fy, 1)})
+    labels = [{"name": n, "x": round(proj(lo, la)[0], 1), "y": round(proj(lo, la)[1], 1)} for n, lo, la in COUNTRY_LABELS]
 
     frag = (f'<svg id="map" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
             f'<g id="land">{"".join(paths)}</g><g id="arcs"></g></svg>'
-            f'<script type="application/json" id="stops">{json.dumps(stops)}</script>')
+            f'<script type="application/json" id="stops">{json.dumps(stops)}</script>'
+            f'<script type="application/json" id="countries">{json.dumps(labels)}</script>')
     page = ROOT / "index.html"
     html = page.read_text()
     a, b = "<!--map:start-->", "<!--map:end-->"

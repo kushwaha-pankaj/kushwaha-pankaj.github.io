@@ -116,6 +116,13 @@
     pl.stops.push(i);
   });
   const pins = document.getElementById("pins");
+  const countryTags = JSON.parse(document.getElementById("countries").textContent).map((c) => {
+    const el = document.createElement("span");
+    el.className = "country";
+    el.textContent = c.name;
+    pins.appendChild(el);
+    return { ...c, el };
+  });
   places.forEach((pl) => {
     const b = document.createElement("button");
     b.className = "pin";
@@ -153,6 +160,12 @@
     return [(x - vb[0]) * s + (r.width - vb[2] * s) / 2, (y - vb[1]) * s + (r.height - vb[3] * s) / 2];
   }
   function place() {
+    const zoomed = FULL[2] / vb[2] >= 2.6;
+    countryTags.forEach((c) => {
+      const [x, y] = toScreen(c.x, c.y);
+      c.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      c.el.classList.toggle("on", zoomed);
+    });
     const sc = Math.max(stage.clientWidth / vb[2], stage.clientHeight / vb[3]) || 1;
     segs.forEach((sg) => { sg.style.strokeWidth = (2.8 / sc).toFixed(3); });
     const pos = places.map((pl) => toScreen(pl.x, pl.y));
@@ -244,7 +257,7 @@
     if (direct || i === 0 || active !== i - 1) {
       segsUpTo(i, false);
       mark(i);
-      await tween(frameFor(s.x, s.y, s.zoom), 1300, t);
+      await tween(frameFor(s.fx, s.fy, s.zoom), 1300, t);
       return;
     }
     // travel from the previous stop
@@ -256,7 +269,7 @@
     await fly(segs[i - 1], 1400, t);
     if (t !== token) return;
     mark(i);
-    await tween(frameFor(s.x, s.y, s.zoom), 1100, t);
+    await tween(frameFor(s.fx, s.fy, s.zoom), 1100, t);
   }
   async function overview() {
     const t = ++token;
